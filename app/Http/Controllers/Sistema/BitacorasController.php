@@ -372,33 +372,32 @@ class BitacorasController extends Controller
         return view('backend.admin.incidencias.todos.vistaincidencias', compact('infoUsuario'));
     }
 
-    public function tablaBitacoraIncidencias()
+    public function tablaBitacoraIncidencias(Request $request)
     {
-        $idusuario = Auth::id();
+        $desde = $request->desde;
+        $hasta = $request->hasta;
 
         $arrayBitacoraIncidencias = BitacorasIncidencias::where('estado', 2) // SOLO COMPLETADAS
-            ->orderBy('fecha', 'ASC')->get()
+        ->when($desde, function ($q) use ($desde) {
+            $q->whereDate('fecha', '>=', $desde);
+        })
+            ->when($hasta, function ($q) use ($hasta) {
+                $q->whereDate('fecha', '<=', $hasta);
+            })
+            ->orderBy('fecha', 'ASC')
+            ->get()
             ->map(function ($item) {
-
-                // Crear campo formateado
                 $item->fechaFormat = Carbon::parse($item->fecha)->format('d/m/Y');
 
-                $fechaProximo = "";
-                if($item->proximo_mantenimiento != null){
-                    $fechaProximo = Carbon::parse($item->proximo_mantenimiento)->format('d/m/Y');
-                }
-                $item->fechaProximo = $fechaProximo;
+                $item->fechaProximo = $item->proximo_mantenimiento
+                    ? Carbon::parse($item->proximo_mantenimiento)->format('d/m/Y')
+                    : "";
 
-                $niveles = [
-                    1 => 'Ordinarios',
-                    2 => 'Relevantes',
-                    3 => 'Críticos',
-                ];
-
+                $niveles = [1 => 'Ordinarios', 2 => 'Relevantes', 3 => 'Críticos'];
                 $item->nivelFormat = $niveles[$item->nivel] ?? '';
 
                 $infoUsuario = Administrador::where('id', $item->id_usuario)->first();
-                $item->nombreUsuario = $infoUsuario->nombre;
+                $item->nombreUsuario = $infoUsuario->nombre ?? '';
 
                 return $item;
             });
