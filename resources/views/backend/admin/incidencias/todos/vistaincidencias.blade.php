@@ -17,8 +17,6 @@
     <link href="{{ asset('css/select2.min.css') }}" type="text/css" rel="stylesheet">
     <link href="{{ asset('css/select2-bootstrap-5-theme.min.css') }}" type="text/css" rel="stylesheet">
 
-
-
     <li class="nav-item dropdown">
         <a href="#" class="nav-link" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
             <i class="fas fa-cogs"></i>
@@ -65,6 +63,27 @@
                         <h3 class="card-title">Listado</h3>
                     </div>
                     <div class="card-body">
+
+                        {{-- FILTROS DE FECHA --}}
+                        <div class="row mb-3">
+                            <div class="col-md-3">
+                                <label>Desde</label>
+                                <input type="date" class="form-control" id="filtro-desde">
+                            </div>
+                            <div class="col-md-3">
+                                <label>Hasta</label>
+                                <input type="date" class="form-control" id="filtro-hasta">
+                            </div>
+                            <div class="col-md-4 d-flex align-items-end">
+                                <button type="button" class="btn btn-primary mr-2" onclick="filtrar()">
+                                    <i class="fas fa-search"></i> Filtrar
+                                </button>
+                                <button type="button" class="btn btn-default" onclick="limpiarFiltro()">
+                                    Limpiar
+                                </button>
+                            </div>
+                        </div>
+
                         <div class="row">
                             <div class="col-md-12">
                                 <div id="tablaDatatable">
@@ -110,7 +129,7 @@
                                         <div class="form-group">
                                             <label>Sistema Afectado</label>
                                             <input type="text" maxlength="3000" class="form-control" id="sistema-nuevo"
-                                                   placeholder="sistema Afectado">
+                                                   placeholder="Sistema Afectado">
                                         </div>
 
                                         <div class="form-group">
@@ -158,82 +177,115 @@
 
 
 @section('js')
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.bootstrap4.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+
+
+
     <script src="{{ asset('js/toastr.min.js') }}" type="text/javascript"></script>
     <script src="{{ asset('js/axios.min.js') }}" type="text/javascript"></script>
     <script src="{{ asset('js/alertaPersonalizada.js') }}"></script>
     <script src="{{ asset('js/select2.min.js') }}" type="text/javascript"></script>
-    <script>
-        $(function () {
-            const ruta = "{{ url('/admin/bitacora/lista/incidencias/tabla') }}";
-
-            function initDataTable() {
-                // Si ya hay instancia, destrúyela antes de re-crear
-                if ($.fn.DataTable.isDataTable('#tabla')) {
-                    $('#tabla').DataTable().destroy();
-                }
-
-                // Inicializa
-                $('#tabla').DataTable({
-                    paging: true,
-                    lengthChange: true,
-                    searching: true,
-                    ordering: true,
-                    info: true,
-                    autoWidth: false,
-                    responsive: true,
-                    pagingType: "full_numbers",
-                    lengthMenu: [[100, 150, -1], [100, 150, "Todo"]],
-                    language: {
-                        sProcessing: "Procesando...",
-                        sLengthMenu: "Mostrar _MENU_ registros",
-                        sZeroRecords: "No se encontraron resultados",
-                        sEmptyTable: "Ningún dato disponible en esta tabla",
-                        sInfo: "Mostrando _START_ a _END_ de _TOTAL_ registros",
-                        sInfoEmpty: "Mostrando 0 a 0 de 0 registros",
-                        sInfoFiltered: "(filtrado de _MAX_ registros)",
-                        sSearch: "Buscar:",
-                        oPaginate: {sFirst: "Primero", sLast: "Último", sNext: "Siguiente", sPrevious: "Anterior"},
-                        oAria: {sSortAscending: ": Orden ascendente", sSortDescending: ": Orden descendente"}
-                    },
-                    dom:
-                        "<'row align-items-center'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6 text-md-right'f>>" +
-                        "tr" +
-                        "<'row align-items-center'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>"
-                });
-
-                // Estilitos
-                $('#tabla_length select').addClass('form-control form-control-sm');
-                $('#tabla_filter input').addClass('form-control form-control-sm').css('display', 'inline-block');
-            }
-
-            function cargarTabla() {
-                $('#tablaDatatable').load(ruta, function () {
-                    // AQUI debe existir exactamente un <table id="tabla"> en la parcial
-                    initDataTable();
-                });
-            }
-
-            // Primera carga
-            cargarTabla();
-
-            // Exponer recarga para tus flujos (crear/editar)
-            window.recargar = function () {
-                cargarTabla();
-            };
-        });
-    </script>
 
     <script>
+        const rutaTabla = "{{ url('/admin/bitacora/lista/incidencias/tabla') }}";
 
+        function initDataTable() {
+            // Si ya hay instancia, destrúyela antes de re-crear
+            if ($.fn.DataTable.isDataTable('#tabla')) {
+                $('#tabla').DataTable().destroy();
+            }
+
+            $('#tabla').DataTable({
+                paging: true,
+                lengthChange: true,
+                searching: true,
+                ordering: true,
+                info: true,
+                autoWidth: false,
+                responsive: true,
+                pagingType: "full_numbers",
+                lengthMenu: [[100, 150, -1], [100, 150, "Todo"]],
+                language: {
+                    sProcessing: "Procesando...",
+                    sLengthMenu: "Mostrar _MENU_ registros",
+                    sZeroRecords: "No se encontraron resultados",
+                    sEmptyTable: "Ningún dato disponible en esta tabla",
+                    sInfo: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+                    sInfoEmpty: "Mostrando 0 a 0 de 0 registros",
+                    sInfoFiltered: "(filtrado de _MAX_ registros)",
+                    sSearch: "Buscar:",
+                    oPaginate: {sFirst: "Primero", sLast: "Último", sNext: "Siguiente", sPrevious: "Anterior"},
+                    oAria: {sSortAscending: ": Orden ascendente", sSortDescending: ": Orden descendente"}
+                },
+                dom:
+                    "<'row mb-2'<'col-12'B>>" +
+                    "<'row align-items-center'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6 text-md-right'f>>" +
+                    "tr" +
+                    "<'row align-items-center'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+                buttons: [
+                    {
+                        extend: 'excelHtml5',
+                        text: '<i class="fas fa-file-excel"></i> Descargar Excel',
+                        className: 'btn btn-success btn-sm',
+                        title: null,
+                        filename: function () {
+                            const desde = $('#filtro-desde').val();
+                            const hasta = $('#filtro-hasta').val();
+                            return 'incidencias' + (desde || hasta ? '_' + (desde || 'inicio') + '_' + (hasta || 'hoy') : '');
+                        },
+                        exportOptions: {
+                            columns: [0, 1, 2, 3, 4, 5, 6] // todas menos "Opciones"
+                        }
+                    }
+                ]
+            });
+
+            $('#tabla_length select').addClass('form-control form-control-sm');
+            $('#tabla_filter input').addClass('form-control form-control-sm').css('display', 'inline-block');
+        }
+
+        // Carga la tabla enviando los filtros (GET)
+        function cargarTabla() {
+            const params = $.param({
+                desde: $('#filtro-desde').val(),
+                hasta: $('#filtro-hasta').val()
+            });
+
+            $('#tablaDatatable').load(rutaTabla + '?' + params, function () {
+                initDataTable();
+            });
+        }
+
+        // Usada tras editar / borrar (mantiene el filtro activo)
         function recargar() {
-            var ruta = "{{ URL::to('/admin/bitacora/lista/incidencias/tabla') }}";
-            $('#tablaDatatable').load(ruta);
+            cargarTabla();
         }
 
-        function modalAgregar() {
-            document.getElementById("formulario-nuevo").reset();
-            $('#modalAgregar').modal('show');
+        function filtrar() {
+            const desde = $('#filtro-desde').val();
+            const hasta = $('#filtro-hasta').val();
+
+            if (desde && hasta && desde > hasta) {
+                toastr.error('La fecha "Desde" no puede ser mayor que "Hasta"');
+                return;
+            }
+            cargarTabla();
         }
+
+        function limpiarFiltro() {
+            $('#filtro-desde').val('');
+            $('#filtro-hasta').val('');
+            cargarTabla();
+        }
+
+        // Primera carga
+        $(function () {
+            cargarTabla();
+        });
 
         function informacion(id) {
             openLoading();
@@ -249,13 +301,11 @@
                         $('#id-editar').val(id);
                         $('#fechahora-nuevo').val(response.data.info.fecha);
 
-
                         $('#tipo-nuevo').val(response.data.info.tipo_incidente);
                         $('#sistema-nuevo').val(response.data.info.sistema_afectado);
 
                         $('#medida-nuevo').val(response.data.info.medida_correctivas);
                         $('#observacion-nuevo').val(response.data.info.observaciones);
-
 
                         document.getElementById('select-nivel').value = response.data.info.nivel;
 
@@ -277,7 +327,6 @@
             var nivel = document.getElementById('select-nivel').value;
             var medida = document.getElementById('medida-nuevo').value;
             var observacion = document.getElementById('observacion-nuevo').value;
-
 
             if (fecha === '') {
                 toastr.error('Fecha es requerida');
@@ -306,7 +355,7 @@
                     if (response.data.success === 1) {
                         toastr.success('Actualizado correctamente');
                         $('#modalEditar').modal('hide');
-                        recargar()
+                        recargar();
                     } else {
                         toastr.error('Error al registrar');
                     }
@@ -317,14 +366,9 @@
                 })
                 .finally(() => {
                     // Reactivar botón al finalizar
-                    resetButton();
+                    btnGuardar.disabled = false;
+                    btnGuardar.textContent = 'Actualizar';
                 });
-
-            // Función interna para restaurar el botón
-            function resetButton() {
-                btnGuardar.disabled = false;
-                btnGuardar.textContent = 'Guardar';
-            }
         }
 
         function modalBorrar(id) {
@@ -353,7 +397,7 @@
                     closeLoading();
                     if (response.data.success === 1) {
                         toastr.success('Borrado correctamente');
-                        recargar()
+                        recargar();
                     } else {
                         toastr.error('Error al registrar');
                     }
@@ -361,15 +405,9 @@
                 .catch((error) => {
                     toastr.error('Error al registrar');
                     closeLoading();
-                })
-                .finally(() => {
-
                 });
         }
 
     </script>
 
-
-
 @endsection
-
