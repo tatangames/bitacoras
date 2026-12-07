@@ -43,11 +43,6 @@
 
 
 
-    <div class="cstrEmbed" data-type="newStreamPlayer" data-publicToken="b7b85839-7507-4864-9c68-d60bcfda4b22" data-theme="light" data-color="6C2BDD" data-channelId="" data-rendered="false">
-        <a href="https://www.caster.fm">Shoutcast Hosting</a> <a href="https://www.caster.fm">Stream Hosting</a> <a href="https://www.caster.fm">Radio Server Hosting</a></div>
-    <script src="//cdn.cloud.caster.fm//widgets/embed.js"></script>
-
-
 
 
     <div id="divcontenedor">
