@@ -82,9 +82,7 @@ Route::post('/admin/bitacora-incidencias/registro', [BitacorasController::class,
 
 // vista para ver todos
 Route::get('/admin/bitacora/lista/incidencias/index', [BitacorasController::class,'indexBitacoraIncidencias'])->name('admin.listado.incidencias');
-Route::post('/admin/bitacora/lista/incidencias/tabla', [BitacorasController::class, 'tablaBitacoraIncidencias']);
-
-
+Route::get('/admin/bitacora/lista/incidencias/tabla', [BitacorasController::class,'tablaBitacoraIncidencias']);
 Route::post('/admin/bitacora/incidencias/informacion', [BitacorasController::class,'informacionIncidencias']);
 Route::post('/admin/bitacora/incidencias/actualizar', [BitacorasController::class,'actualizarIncidencias']);
 

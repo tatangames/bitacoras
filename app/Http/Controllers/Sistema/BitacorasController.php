@@ -372,40 +372,39 @@ class BitacorasController extends Controller
         return view('backend.admin.incidencias.todos.vistaincidencias', compact('infoUsuario'));
     }
 
-
-    public function tablaBitacoraIncidencias(Request $request)
+    public function tablaBitacoraIncidencias()
     {
-        $desde = $request->desde;
-        $hasta = $request->hasta;
+        $idusuario = Auth::id();
 
         $arrayBitacoraIncidencias = BitacorasIncidencias::where('estado', 2) // SOLO COMPLETADAS
-        ->when($desde, function ($q) use ($desde) {
-            $q->whereDate('fecha', '>=', $desde);
-        })
-            ->when($hasta, function ($q) use ($hasta) {
-                $q->whereDate('fecha', '<=', $hasta);
-            })
-            ->orderBy('fecha', 'ASC')
-            ->get()
+            ->orderBy('fecha', 'ASC')->get()
             ->map(function ($item) {
+
+                // Crear campo formateado
                 $item->fechaFormat = Carbon::parse($item->fecha)->format('d/m/Y');
 
-                $item->fechaProximo = $item->proximo_mantenimiento
-                    ? Carbon::parse($item->proximo_mantenimiento)->format('d/m/Y')
-                    : "";
+                $fechaProximo = "";
+                if($item->proximo_mantenimiento != null){
+                    $fechaProximo = Carbon::parse($item->proximo_mantenimiento)->format('d/m/Y');
+                }
+                $item->fechaProximo = $fechaProximo;
 
-                $niveles = [1 => 'Ordinarios', 2 => 'Relevantes', 3 => 'Críticos'];
+                $niveles = [
+                    1 => 'Ordinarios',
+                    2 => 'Relevantes',
+                    3 => 'Críticos',
+                ];
+
                 $item->nivelFormat = $niveles[$item->nivel] ?? '';
 
                 $infoUsuario = Administrador::where('id', $item->id_usuario)->first();
-                $item->nombreUsuario = $infoUsuario->nombre ?? '';
+                $item->nombreUsuario = $infoUsuario->nombre;
 
                 return $item;
             });
 
         return view('backend.admin.incidencias.todos.tablaincidencias', compact('arrayBitacoraIncidencias'));
     }
-
 
 
     public function informacionIncidencias(Request $request)
